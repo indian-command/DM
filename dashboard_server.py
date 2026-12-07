@@ -11,11 +11,24 @@ from pathlib import Path
 
 from password_checker import analyze_password
 
-DASHBOARD_HTML = Path(__file__).with_name("dashboard.html")
+BASE_DIR = Path(__file__).resolve().parent
+
+STATIC_ROUTES: dict[str, tuple[str, str]] = {
+    "/": ("index.html", "text/html; charset=utf-8"),
+    "/index.html": ("index.html", "text/html; charset=utf-8"),
+    "/dashboard.html": ("index.html", "text/html; charset=utf-8"),
+    "/report": ("report.html", "text/html; charset=utf-8"),
+    "/report.html": ("report.html", "text/html; charset=utf-8"),
+    "/REPORT.pdf": ("REPORT.pdf", "application/pdf"),
+    "/REPORT.docx": (
+        "REPORT.docx",
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    ),
+}
 
 
 class DashboardHandler(BaseHTTPRequestHandler):
-    """Serves the dashboard UI and JSON analysis API."""
+    """Serves the dashboard UI, report page, and JSON analysis API."""
 
     def _send_json(self, status: int, payload: dict) -> None:
         body = json.dumps(payload).encode("utf-8")
@@ -26,19 +39,22 @@ class DashboardHandler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self) -> None:
-        if self.path in ("/", "/index.html", "/dashboard.html"):
-            if not DASHBOARD_HTML.exists():
-                self.send_error(HTTPStatus.NOT_FOUND, "dashboard.html not found")
+        route_path = self.path.split("?", 1)[0]
+        if route_path in STATIC_ROUTES:
+            filename, content_type = STATIC_ROUTES[route_path]
+            target = BASE_DIR / filename
+            if not target.exists():
+                self.send_error(HTTPStatus.NOT_FOUND, f"{filename} not found")
                 return
-            content = DASHBOARD_HTML.read_bytes()
+            content = target.read_bytes()
             self.send_response(HTTPStatus.OK)
-            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Type", content_type)
             self.send_header("Content-Length", str(len(content)))
             self.end_headers()
             self.wfile.write(content)
             return
 
-        if self.path == "/api/health":
+        if route_path == "/api/health":
             self._send_json(HTTPStatus.OK, {"status": "ok"})
             return
 
@@ -54,8 +70,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
             raw = self.rfile.read(length)
             data = json.loads(raw.decode("utf-8")) if raw else {}
             password = str(data.get("password", ""))
-            min_length = int(data.get("min_length", 8))
-            min_length = max(1, min(min_length, 128))
+            min_length = max(1, min(int(data.get("min_length", 8)), 128))
         except (ValueError, json.JSONDecodeError) as exc:
             self._send_json(HTTPStatus.BAD_REQUEST, {"error": str(exc)})
             return
@@ -65,7 +80,6 @@ class DashboardHandler(BaseHTTPRequestHandler):
         payload["conditions"]["all_met"] = report.conditions.all_met
         payload["conditions"]["passed_count"] = report.conditions.passed_count
 
-        # Convert arbitrarily large integers to strings/scientific notation for safe JSON display
         ss = payload["search_space"]
         for key in ("exact_length_space", "cumulative_space", "inclusion_exclusion_space"):
             val = ss[key]
@@ -75,7 +89,6 @@ class DashboardHandler(BaseHTTPRequestHandler):
         self._send_json(HTTPStatus.OK, payload)
 
     def log_message(self, format: str, *args) -> None:  # noqa: A002
-        # Keep console output clean
         return
 
 

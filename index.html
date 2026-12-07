@@ -16,7 +16,6 @@
       --pass: #22c55e;
       --warn: #f59e0b;
       --fail: #ef4444;
-      --strong: #10b981;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -26,7 +25,7 @@
       background: radial-gradient(circle at top right, #172554 0%, var(--bg) 45%);
       color: var(--text);
       min-height: 100vh;
-      padding: 28px 20px 48px;
+      padding: 24px 20px 48px;
       line-height: 1.5;
     }
 
@@ -42,8 +41,8 @@
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
-      padding-bottom: 12px;
+      gap: 14px;
+      padding-bottom: 14px;
       border-bottom: 1px solid var(--border);
     }
 
@@ -56,6 +55,37 @@
     .subtitle {
       color: var(--muted);
       font-size: 0.9rem;
+    }
+
+    .header-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 8px;
+    }
+
+    .nav-link {
+      text-decoration: none;
+      color: var(--muted);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      transition: all 0.15s;
+    }
+
+    .nav-link:hover,
+    .nav-link.active {
+      color: var(--text);
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.15);
     }
 
     .team-badge {
@@ -112,9 +142,7 @@
       transition: border-color 0.15s;
     }
 
-    input:focus {
-      border-color: var(--accent);
-    }
+    input:focus { border-color: var(--accent); }
 
     .toggle-btn {
       position: absolute;
@@ -142,19 +170,9 @@
       transition: border-color 0.15s, background 0.15s;
     }
 
-    .btn:hover {
-      border-color: var(--accent);
-      background: #243247;
-    }
-
-    .btn-primary {
-      background: #0284c7;
-      border-color: #38bdf8;
-    }
-
-    .btn-primary:hover {
-      background: #0369a1;
-    }
+    .btn:hover { border-color: var(--accent); background: #243247; }
+    .btn-primary { background: #0284c7; border-color: #38bdf8; }
+    .btn-primary:hover { background: #0369a1; }
 
     .controls-meta {
       margin-top: 14px;
@@ -183,10 +201,7 @@
       cursor: pointer;
     }
 
-    .preset-chip:hover {
-      color: var(--text);
-      border-color: var(--accent);
-    }
+    .preset-chip:hover { color: var(--text); border-color: var(--accent); }
 
     .min-len-control {
       display: flex;
@@ -234,10 +249,7 @@
       gap: 20px;
     }
 
-    .cond-list {
-      display: grid;
-      gap: 10px;
-    }
+    .cond-list { display: grid; gap: 10px; }
 
     .cond-item {
       display: flex;
@@ -282,11 +294,7 @@
       padding: 12px 14px;
     }
 
-    .metric-label {
-      font-size: 0.76rem;
-      color: var(--muted);
-      margin-bottom: 4px;
-    }
+    .metric-label { font-size: 0.76rem; color: var(--muted); margin-bottom: 4px; }
 
     .metric-value {
       font-size: 1.05rem;
@@ -311,11 +319,7 @@
       font-size: 0.8rem;
     }
 
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.9rem;
-    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
 
     th, td {
       text-align: left;
@@ -360,7 +364,13 @@
         <h1>Password Strength &amp; Search-Space Estimator</h1>
         <div class="subtitle">Propositional Logic Policy Checks &amp; Combinatorial Brute-Force Modeling</div>
       </div>
-      <div class="team-badge">Team 1 • Nova (4 Members)</div>
+      <div class="header-right">
+        <nav class="nav-links">
+          <a class="nav-link active" href="/">Dashboard</a>
+          <a class="nav-link" href="/report.html">Project Report</a>
+        </nav>
+        <div class="team-badge">Team 1 • Nova</div>
+      </div>
     </header>
 
     <section class="card">
@@ -469,6 +479,143 @@
       "Very Strong": { color: "#22c55e", pct: 100 },
     };
 
+    const SYMBOLS = "!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~";
+
+    function formatBigInt(val) {
+      if (val < 1000000000000n) return val.toLocaleString("en-US");
+      const s = val.toString();
+      const exp = s.length - 1;
+      const mantissa = `${s[0]}.${s.slice(1, 4)}`;
+      return `${mantissa}e+${exp}`;
+    }
+
+    function formatDuration(seconds) {
+      if (seconds <= 0) return "instant (< 1 µs)";
+      if (seconds < 1e-3) return `${(seconds * 1e6).toFixed(2)} µs`;
+      if (seconds < 1) return `${(seconds * 1e3).toFixed(2)} ms`;
+      if (seconds < 60) return `${seconds.toFixed(2)} seconds`;
+      if (seconds < 3600) return `${(seconds / 60).toFixed(2)} minutes`;
+      if (seconds < 86400) return `${(seconds / 3600).toFixed(2)} hours`;
+      const days = seconds / 86400;
+      if (days < 365.25) return `${days.toFixed(2)} days`;
+      const years = days / 365.25;
+      if (years < 1e3) return `${years.toFixed(2)} years`;
+      if (years < 1e6) return `${(years / 1e3).toFixed(2)} thousand years`;
+      if (years < 1e9) return `${(years / 1e6).toFixed(2)} million years`;
+      if (years < 1e12) return `${(years / 1e9).toFixed(2)} billion years`;
+      return `${years.toExponential(2)} years`;
+    }
+
+    function inclusionExclusionBigInt(length, classSizes) {
+      if (length <= 0 || classSizes.length === 0 || length < classSizes.length) return 0n;
+      const total = classSizes.reduce((a, b) => a + b, 0);
+      const m = classSizes.length;
+      const L = BigInt(length);
+      let valid = 0n;
+      for (let mask = 0; mask < (1 << m); mask++) {
+        let subSum = 0;
+        let bits = 0;
+        for (let i = 0; i < m; i++) {
+          if (mask & (1 << i)) {
+            subSum += classSizes[i];
+            bits++;
+          }
+        }
+        const rem = BigInt(total - subSum);
+        const term = rem ** L;
+        valid += bits % 2 === 1 ? -term : term;
+      }
+      return valid;
+    }
+
+    function analyzeLocal(password, minLength) {
+      const len = password.length;
+      const hasLower = /[a-z]/.test(password);
+      const hasUpper = /[A-Z]/.test(password);
+      const hasDigit = /[0-9]/.test(password);
+      const hasSymbol = [...password].some((c) => SYMBOLS.includes(c));
+      const minMet = len >= minLength;
+      const passed = [minMet, hasLower, hasUpper, hasDigit, hasSymbol].filter(Boolean).length;
+
+      const classes = [];
+      if (hasLower) classes.push(["lowercase (26)", 26]);
+      if (hasUpper) classes.push(["uppercase (26)", 26]);
+      if (hasDigit) classes.push(["digits (10)", 10]);
+      if (hasSymbol) classes.push(["symbols (32)", 32]);
+
+      const others = new Set(
+        [...password].filter(
+          (c) => !/[a-zA-Z0-9]/.test(c) && !SYMBOLS.includes(c)
+        )
+      );
+      if (others.has(" ")) classes.push(["space (1)", 1]);
+      const nonSpace = [...others].filter((c) => c !== " ").length;
+      if (nonSpace > 0) classes.push([`other (${nonSpace})`, nonSpace]);
+
+      const classSizes = classes.map((c) => c[1]);
+      const N = classSizes.reduce((a, b) => a + b, 0);
+      const exact = len > 0 && N > 0 ? BigInt(N) ** BigInt(len) : 0n;
+      const cum =
+        len === 0 || N === 0
+          ? 0n
+          : N === 1
+          ? BigInt(len)
+          : (BigInt(N) * (exact - 1n)) / BigInt(N - 1);
+      const ie = inclusionExclusionBigInt(len, classSizes);
+      const entropy = len > 0 && N > 0 ? Number((len * Math.log2(N)).toFixed(2)) : 0;
+
+      let rating = "Very Strong";
+      if (len === 0) rating = "Empty";
+      else if (entropy < 28 || !minMet) rating = "Very Weak";
+      else if (entropy < 45 || passed < 3) rating = "Weak";
+      else if (entropy < 60 || passed < 5) rating = "Moderate";
+      else if (entropy < 80) rating = "Strong";
+
+      const profiles = [
+        ["Online (rate-limited)", 1e2],
+        ["Offline slow hash (bcrypt/Argon2)", 1e4],
+        ["Offline fast hash (single GPU)", 1e10],
+        ["GPU cluster / cracking rig", 1e12],
+      ];
+      const exactNum = Number(exact);
+      const estimates = profiles.map(([profile, rate]) => {
+        const worst = exact > 0n ? exactNum / rate : 0;
+        const avg = worst / 2;
+        return {
+          profile,
+          guesses_per_second: rate,
+          average_seconds: avg,
+          worst_case_seconds: worst,
+          average_human: formatDuration(avg),
+          worst_case_human: formatDuration(worst),
+        };
+      });
+
+      return {
+        conditions: {
+          min_length_met: minMet,
+          has_lowercase: hasLower,
+          has_uppercase: hasUpper,
+          has_digit: hasDigit,
+          has_symbol: hasSymbol,
+          length: len,
+          min_length_required: minLength,
+          passed_count: passed,
+        },
+        search_space: {
+          length: len,
+          charset_size: N,
+          active_classes: classes.map((c) => c[0]),
+          exact_length_space_str: formatBigInt(exact),
+          inclusion_exclusion_space_str: formatBigInt(ie),
+          cumulative_space_str: formatBigInt(cum),
+          entropy_bits: entropy,
+        },
+        strength_rating: rating,
+        brute_force_estimates: estimates,
+      };
+    }
+
     toggleVis.addEventListener("click", () => {
       const isPw = pwInput.type === "password";
       pwInput.type = isPw ? "text" : "password";
@@ -509,17 +656,22 @@
     pwInput.addEventListener("input", analyze);
 
     async function analyze() {
-      const res = await fetch("/api/analyze", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          password: pwInput.value,
-          min_length: Number(minLenSlider.value),
-        }),
-      });
-      if (!res.ok) return;
-      const data = await res.json();
-      render(data);
+      const pw = pwInput.value;
+      const minLen = Number(minLenSlider.value);
+      try {
+        const res = await fetch("/api/analyze", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ password: pw, min_length: minLen }),
+        });
+        if (res.ok) {
+          render(await res.json());
+          return;
+        }
+      } catch (_) {
+        // Fallback to exact client-side BigInt computation
+      }
+      render(analyzeLocal(pw, minLen));
     }
 
     function render(data) {
