@@ -1,746 +1,594 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Password Strength & Search-Space Dashboard — Team Nova</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Keyspace — Password Strength &amp; Search-Space Estimator</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    globalThis.tailwind = globalThis.tailwind || {};
+    globalThis.tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'success': '#15803D',
+            'on-success': '#FFFFFF',
+            'success-container': '#DCFCE7',
+            'on-success-container': '#14532D',
+            'warning': '#B45309',
+            'on-warning': '#FFFFFF',
+            'warning-container': '#FEF3C7',
+            'on-warning-container': '#78350F',
+            'light-primary': '#005C55',
+            'light-on-primary': '#FFFFFF',
+            'light-primary-container': '#0F766E',
+            'light-on-primary-container': '#A3FAEF',
+            'light-error': '#BA1A1A',
+            'light-error-container': '#FFDAD6',
+            'light-on-error-container': '#93000A',
+            'light-surface': '#F7FAF8',
+            'light-surface-container-lowest': '#FFFFFF',
+            'light-surface-container-low': '#F1F4F3',
+            'light-surface-container': '#EBEFED',
+            'light-on-surface': '#181C1C',
+            'light-surface-variant': '#D9E5E2',
+            'light-on-surface-variant': '#3E4947',
+            'light-outline-variant': '#BDC9C6',
+          },
+          borderRadius: {
+            'sm': '4px',
+            'DEFAULT': '8px',
+            'md': '12px',
+            'lg': '16px',
+            'full': '9999px',
+          },
+          spacing: {
+            'gutter-xs': '4px',
+            'gutter-sm': '8px',
+            'gutter-md': '16px',
+            'gutter-lg': '24px',
+            'gutter-xl': '32px',
+          },
+          fontFamily: {
+            'display': ['"Fraunces"', 'serif'],
+            'headline': ['"Fraunces"', 'serif'],
+            'title': ['"Inter"', 'sans-serif'],
+            'body': ['"Inter"', 'sans-serif'],
+            'label': ['"Inter"', 'sans-serif'],
+            'mono': ['"Fira Code"', 'monospace'],
+          },
+          fontSize: {
+            'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '600' }],
+            'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+            'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+            'title-lg': ['18px', { lineHeight: '24px', fontWeight: '600' }],
+            'title-md': ['15px', { lineHeight: '22px', fontWeight: '600' }],
+            'body-lg': ['16px', { lineHeight: '24px', fontWeight: '400' }],
+            'body-md': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+            'label-lg': ['14px', { lineHeight: '20px', fontWeight: '500' }],
+            'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+            'mono-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+            'mono-md': ['15px', { lineHeight: '22px', fontWeight: '500' }],
+            'mono-sm': ['13px', { lineHeight: '18px', fontWeight: '500' }],
+          },
+          transitionDuration: {
+            'state-change': '120ms',
+          },
+          transitionTimingFunction: {
+            'state-change': 'ease-out',
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&family=Fira+Code:wght@500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
   <style>
-    :root {
-      --bg: #0b1120;
-      --surface: #111827;
-      --surface-2: #1e293b;
-      --border: #334155;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --pass: #22c55e;
-      --warn: #f59e0b;
-      --fail: #ef4444;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      background: radial-gradient(circle at top right, #172554 0%, var(--bg) 45%);
-      color: var(--text);
-      min-height: 100vh;
-      padding: 24px 20px 48px;
-      line-height: 1.5;
-    }
-
-    .container {
-      max-width: 1120px;
-      margin: 0 auto;
-      display: grid;
-      gap: 20px;
-    }
-
-    header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 14px;
-      padding-bottom: 14px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    h1 {
-      font-size: 1.5rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-    }
-
-    .subtitle {
-      color: var(--muted);
-      font-size: 0.9rem;
-    }
-
-    .header-right {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .nav-links {
-      display: flex;
-      gap: 8px;
-    }
-
-    .nav-link {
-      text-decoration: none;
-      color: var(--muted);
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 6px 14px;
-      font-size: 0.84rem;
-      font-weight: 600;
-      transition: all 0.15s;
-    }
-
-    .nav-link:hover,
-    .nav-link.active {
-      color: var(--text);
-      border-color: var(--accent);
-      background: rgba(56, 189, 248, 0.15);
-    }
-
-    .team-badge {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 6px 14px;
-      font-size: 0.82rem;
-      color: var(--accent);
-      font-weight: 600;
-    }
-
-    .card {
-      background: rgba(17, 24, 39, 0.9);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 20px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
-    }
-
-    .card-title {
-      font-size: 0.95rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--muted);
-      margin-bottom: 14px;
-    }
-
-    .input-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-    }
-
-    .pw-wrap {
-      position: relative;
-      flex: 1;
-      min-width: 240px;
-    }
-
-    input[type="password"],
-    input[type="text"] {
-      width: 100%;
-      background: var(--bg);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px 90px 12px 14px;
-      font-size: 1.05rem;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      outline: none;
-      transition: border-color 0.15s;
-    }
-
-    input:focus { border-color: var(--accent); }
-
-    .toggle-btn {
-      position: absolute;
-      right: 8px;
-      top: 50%;
-      transform: translateY(-50%);
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      padding: 5px 10px;
-      font-size: 0.78rem;
-      cursor: pointer;
-    }
-
-    .btn {
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 11px 14px;
-      font-size: 0.88rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: border-color 0.15s, background 0.15s;
-    }
-
-    .btn:hover { border-color: var(--accent); background: #243247; }
-    .btn-primary { background: #0284c7; border-color: #38bdf8; }
-    .btn-primary:hover { background: #0369a1; }
-
-    .controls-meta {
-      margin-top: 14px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .presets {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .preset-chip {
-      background: var(--bg);
-      color: var(--muted);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 4px 11px;
-      font-size: 0.78rem;
-      font-family: ui-monospace, monospace;
-      cursor: pointer;
-    }
-
-    .preset-chip:hover { color: var(--text); border-color: var(--accent); }
-
-    .min-len-control {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.85rem;
-      color: var(--muted);
-    }
-
-    .strength-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-
-    .rating-pill {
-      padding: 5px 14px;
-      border-radius: 999px;
-      font-weight: 700;
-      font-size: 0.9rem;
-      background: var(--surface-2);
-    }
-
-    .meter-track {
-      height: 10px;
-      width: 100%;
-      background: var(--bg);
-      border-radius: 999px;
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
       overflow: hidden;
-      border: 1px solid var(--border);
-    }
-
-    .meter-fill {
-      height: 100%;
-      width: 0%;
-      transition: width 0.25s ease, background-color 0.25s ease;
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-      gap: 20px;
-    }
-
-    .cond-list { display: grid; gap: 10px; }
-
-    .cond-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 14px;
-      font-size: 0.9rem;
-    }
-
-    .badge {
-      font-size: 0.75rem;
-      font-weight: 700;
-      padding: 3px 9px;
-      border-radius: 6px;
-    }
-
-    .badge-pass {
-      background: rgba(34, 197, 94, 0.15);
-      color: var(--pass);
-      border: 1px solid rgba(34, 197, 94, 0.35);
-    }
-
-    .badge-fail {
-      background: rgba(239, 68, 68, 0.15);
-      color: var(--fail);
-      border: 1px solid rgba(239, 68, 68, 0.35);
-    }
-
-    .metrics-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
-    }
-
-    .metric-box {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px 14px;
-    }
-
-    .metric-label { font-size: 0.76rem; color: var(--muted); margin-bottom: 4px; }
-
-    .metric-value {
-      font-size: 1.05rem;
-      font-weight: 700;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      color: var(--accent);
-      word-break: break-word;
-    }
-
-    .classes-tags {
-      margin-top: 12px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .class-tag {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 4px 10px;
-      font-size: 0.8rem;
-    }
-
-    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-
-    th, td {
-      text-align: left;
-      padding: 10px 12px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    th {
-      color: var(--muted);
-      font-size: 0.78rem;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-
-    .time-bar-wrap {
-      width: 140px;
-      height: 7px;
-      background: var(--bg);
-      border-radius: 999px;
-      overflow: hidden;
-      border: 1px solid var(--border);
-    }
-
-    .time-bar {
-      height: 100%;
-      background: linear-gradient(90deg, var(--fail), var(--warn), var(--pass));
-      transition: width 0.25s ease;
-    }
-
-    footer {
-      text-align: center;
-      color: var(--muted);
-      font-size: 0.8rem;
-      margin-top: 6px;
+      white-space: nowrap;
+      vertical-align: middle;
     }
   </style>
 </head>
-<body>
-  <div class="container">
-    <header>
-      <div>
-        <h1>Password Strength &amp; Search-Space Estimator</h1>
-        <div class="subtitle">Propositional Logic Policy Checks &amp; Combinatorial Brute-Force Modeling</div>
-      </div>
-      <div class="header-right">
-        <nav class="nav-links">
-          <a class="nav-link active" href="/">Dashboard</a>
-          <a class="nav-link" href="/report.html">Project Report</a>
-        </nav>
-        <div class="team-badge">Team 1 • Nova</div>
-      </div>
-    </header>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col justify-between px-gutter-md py-gutter-lg md:px-gutter-xl md:py-gutter-xl">
+    <main class="w-full max-w-5xl mx-auto flex flex-col gap-gutter-xl">
 
-    <section class="card">
-      <div class="card-title">Password Input</div>
-      <div class="input-row">
-        <div class="pw-wrap">
-          <input id="pwInput" type="password" value="G7!kP9@mQ2#z" placeholder="Type or paste a password to analyze..." autocomplete="off" />
-          <button id="toggleVis" class="toggle-btn" type="button">Show</button>
-        </div>
-        <button id="genBtn" class="btn btn-primary" type="button">Generate Strong</button>
-      </div>
-      <div class="controls-meta">
-        <div class="presets">
-          <span style="font-size: 0.8rem; color: var(--muted);">Presets:</span>
-          <button class="preset-chip" data-pw="abc">abc</button>
-          <button class="preset-chip" data-pw="password1">password1</button>
-          <button class="preset-chip" data-pw="Abcdef1!">Abcdef1!</button>
-          <button class="preset-chip" data-pw="G7!kP9@mQ2#z">G7!kP9@mQ2#z</button>
-        </div>
-        <div class="min-len-control">
-          <label for="minLen">Min length: <strong id="minLenVal">8</strong></label>
-          <input id="minLen" type="range" min="4" max="20" value="8" />
-        </div>
-      </div>
-    </section>
-
-    <section class="card">
-      <div class="strength-header">
-        <div>
-          <div class="card-title" style="margin-bottom: 2px;">Overall Strength &amp; Entropy</div>
-          <div id="entropySummary" style="font-size: 1.25rem; font-weight: 700;">— bits</div>
-        </div>
-        <div id="ratingPill" class="rating-pill">—</div>
-      </div>
-      <div class="meter-track">
-        <div id="meterFill" class="meter-fill"></div>
-      </div>
-    </section>
-
-    <div class="grid-2">
-      <section class="card">
-        <div class="card-title">Logical Policy Conditions (<span id="passedCount">0/5</span>)</div>
-        <div id="condList" class="cond-list"></div>
-      </section>
-
-      <section class="card">
-        <div class="card-title">Combinatorial Search Space</div>
-        <div class="metrics-grid">
-          <div class="metric-box">
-            <div class="metric-label">Character Pool Size (N)</div>
-            <div id="poolSize" class="metric-value">0</div>
+      <!-- Header -->
+      <header class="flex flex-col gap-gutter-md pb-gutter-lg border-b border-light-outline-variant">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-headline-md text-light-primary" aria-hidden="true">shield_lock</span>
+            <h1 class="font-display text-display-lg-mobile md:text-display-lg text-light-on-surface">Keyspace</h1>
           </div>
-          <div class="metric-box">
-            <div class="metric-label">Exact Length (N<sup>L</sup>)</div>
-            <div id="exactSpace" class="metric-value">0</div>
-          </div>
-          <div class="metric-box">
-            <div class="metric-label">Inclusion–Exclusion (S<sub>IE</sub>)</div>
-            <div id="ieSpace" class="metric-value">0</div>
-          </div>
-          <div class="metric-box">
-            <div class="metric-label">Cumulative (1..L)</div>
-            <div id="cumSpace" class="metric-value">0</div>
+
+          <nav class="flex flex-wrap items-center gap-gutter-sm" aria-label="Primary navigation">
+            <a href="/" class="px-gutter-md py-gutter-xs rounded-full bg-light-primary text-light-on-primary font-label text-label-sm">
+              Estimator
+            </a>
+            <a href="/report.html" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-sm text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-label-lg" aria-hidden="true">description</span>
+              <span>Project Report</span>
+            </a>
+            <span class="px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container text-light-on-surface-variant font-label text-label-sm">
+              Team 1 • Nova
+            </span>
+          </nav>
+        </div>
+
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md">
+          <p class="font-body text-body-lg text-light-on-surface-variant max-w-prose">
+            Verify password rules, compute the exact combinatorics search space, and estimate brute-force cracking time.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-gutter-sm" aria-label="Sample passwords">
+            <span class="font-label text-label-sm text-light-on-surface-variant">Try sample:</span>
+            <button type="button" data-sample="sunflower" class="sample-btn px-gutter-sm py-gutter-xs rounded bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-sm text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change">
+              Weak
+            </button>
+            <button type="button" data-sample="Winter2026" class="sample-btn px-gutter-sm py-gutter-xs rounded bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-sm text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change">
+              Moderate
+            </button>
+            <button type="button" data-sample="Cedar#48Pine!" class="sample-btn px-gutter-sm py-gutter-xs rounded bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-sm text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change">
+              Strong
+            </button>
           </div>
         </div>
-        <div id="activeClasses" class="classes-tags"></div>
-      </section>
-    </div>
+      </header>
 
-    <section class="card">
-      <div class="card-title">Brute-Force Crack Time Estimates (Based on N<sup>L</sup>)</div>
-      <div style="overflow-x: auto;">
-        <table>
-          <thead>
-            <tr>
-              <th>Attacker Profile</th>
-              <th>Rate</th>
-              <th>Average (50%)</th>
-              <th>Worst Case (100%)</th>
-              <th>Resistance Scale</th>
-            </tr>
-          </thead>
-          <tbody id="estimatesBody"></tbody>
-        </table>
+      <!-- Two-Column Workbench -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+
+        <!-- Left Column: Password Input & Logical Conditions -->
+        <section class="lg:col-span-6 flex flex-col gap-gutter-lg">
+          <article class="flex flex-col gap-gutter-lg p-gutter-lg rounded bg-light-surface-container-lowest border border-light-outline-variant">
+            <header class="flex items-center justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <h2 class="font-headline text-headline-md text-light-on-surface">Password &amp; rules</h2>
+                <p class="font-body text-body-md text-light-on-surface-variant">Evaluated with exact combinatorics.</p>
+              </div>
+              <span id="strength-badge" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm shrink-0">
+                <span id="strength-badge-icon" class="material-symbols-outlined text-label-lg" aria-hidden="true">verified_user</span>
+                <span id="strength-badge-text">Strong</span>
+              </span>
+            </header>
+
+            <!-- Password Input -->
+            <div class="flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <label for="password-input" class="font-label text-label-lg text-light-on-surface">Candidate password</label>
+                <span id="length-counter" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">13 chars</span>
+              </div>
+
+              <div class="relative flex items-center">
+                <input id="password-input" type="text" value="Cedar#48Pine!" autocomplete="off" spellcheck="false" placeholder="Type a password to analyze..." aria-describedby="password-hint" class="w-full pl-gutter-md pr-20 py-gutter-sm rounded bg-light-surface-container-lowest border border-light-outline-variant font-mono text-mono-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary transition-colors duration-state-change">
+                <div class="absolute right-gutter-sm flex items-center gap-gutter-xs">
+                  <button id="toggle-visibility" type="button" aria-label="Hide password" class="inline-flex items-center justify-center p-gutter-xs rounded-sm text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface transition-colors duration-state-change">
+                    <span id="visibility-icon" class="material-symbols-outlined text-title-lg" aria-hidden="true">visibility_off</span>
+                  </button>
+                  <button id="clear-btn" type="button" aria-label="Clear password" class="inline-flex items-center justify-center p-gutter-xs rounded-sm text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface transition-colors duration-state-change">
+                    <span class="material-symbols-outlined text-title-lg" aria-hidden="true">close</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Strength Meter Bar -->
+              <div class="w-full h-2 rounded-full bg-light-surface-container overflow-hidden" aria-hidden="true">
+                <div id="strength-bar" class="h-full w-full bg-success origin-left transition-transform duration-state-change ease-state-change"></div>
+              </div>
+
+              <p id="password-hint" class="font-body text-body-md text-light-on-surface-variant">
+                Adding length and mixing character classes multiplies the search space exponentially.
+              </p>
+            </div>
+
+            <!-- Logical Conditions Checklist -->
+            <div class="flex flex-col gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <h3 class="font-title text-title-md text-light-on-surface">Logical conditions</h3>
+                <span id="rules-summary" class="font-label text-label-sm text-light-on-surface-variant tabular-nums">4 of 4 satisfied</span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
+                <div id="rule-length" class="flex items-center justify-between gap-gutter-sm p-gutter-sm rounded-sm bg-success-container text-on-success-container border border-light-outline-variant transition-colors duration-state-change">
+                  <div class="flex items-center gap-gutter-xs">
+                    <span class="rule-icon material-symbols-outlined text-title-md" aria-hidden="true">check_circle</span>
+                    <span class="font-label text-label-lg">8+ characters</span>
+                  </div>
+                  <span id="rule-length-val" class="font-mono text-mono-sm tabular-nums">L = 13</span>
+                </div>
+
+                <div id="rule-upper" class="flex items-center justify-between gap-gutter-sm p-gutter-sm rounded-sm bg-success-container text-on-success-container border border-light-outline-variant transition-colors duration-state-change">
+                  <div class="flex items-center gap-gutter-xs">
+                    <span class="rule-icon material-symbols-outlined text-title-md" aria-hidden="true">check_circle</span>
+                    <span class="font-label text-label-lg">Uppercase (A–Z)</span>
+                  </div>
+                  <span class="font-mono text-mono-sm tabular-nums">+26</span>
+                </div>
+
+                <div id="rule-digit" class="flex items-center justify-between gap-gutter-sm p-gutter-sm rounded-sm bg-success-container text-on-success-container border border-light-outline-variant transition-colors duration-state-change">
+                  <div class="flex items-center gap-gutter-xs">
+                    <span class="rule-icon material-symbols-outlined text-title-md" aria-hidden="true">check_circle</span>
+                    <span class="font-label text-label-lg">Digit (0–9)</span>
+                  </div>
+                  <span class="font-mono text-mono-sm tabular-nums">+10</span>
+                </div>
+
+                <div id="rule-symbol" class="flex items-center justify-between gap-gutter-sm p-gutter-sm rounded-sm bg-success-container text-on-success-container border border-light-outline-variant transition-colors duration-state-change">
+                  <div class="flex items-center gap-gutter-xs">
+                    <span class="rule-icon material-symbols-outlined text-title-md" aria-hidden="true">check_circle</span>
+                    <span class="font-label text-label-lg">Symbol (!@#…)</span>
+                  </div>
+                  <span class="font-mono text-mono-sm tabular-nums">+32</span>
+                </div>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <!-- Right Column: Combinatorics Search Space & Brute-Force Time -->
+        <section class="lg:col-span-6 flex flex-col gap-gutter-lg">
+
+          <!-- Card 1: Search-Space Combinatorics -->
+          <article class="flex flex-col gap-gutter-md p-gutter-lg rounded bg-light-surface-container-lowest border border-light-outline-variant">
+            <header class="flex items-start justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <h2 class="font-headline text-headline-md text-light-on-surface">Search-space combinatorics</h2>
+                <p class="font-body text-body-md text-light-on-surface-variant">
+                  Total possible passwords of length <span class="font-mono text-mono-sm">L</span> from character pool <span class="font-mono text-mono-sm">N</span>.
+                </p>
+              </div>
+              <span id="entropy-pill" class="px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container text-light-on-surface font-mono text-mono-sm tabular-nums shrink-0">
+                85.2 bits
+              </span>
+            </header>
+
+            <!-- Equation Well -->
+            <div class="flex flex-col gap-gutter-xs p-gutter-md rounded-sm bg-light-surface-container-low border border-light-outline-variant">
+              <div class="flex flex-wrap items-baseline justify-between gap-gutter-sm">
+                <span id="formula-expr" class="font-mono text-mono-md text-light-on-surface-variant tabular-nums">94^13 combinations</span>
+                <span id="space-words" class="font-label text-label-sm text-light-primary tabular-nums">~4.47 × 10^25</span>
+              </div>
+              <p id="space-exact" class="font-mono text-mono-lg text-light-on-surface tabular-nums break-all">
+                4.47 × 10^25
+              </p>
+              <div class="pt-gutter-xs mt-gutter-xs border-t border-light-outline-variant flex flex-wrap items-center justify-between gap-gutter-sm">
+                <span class="font-label text-label-sm text-light-on-surface-variant">Inclusion–Exclusion (all active classes):</span>
+                <span id="space-ie" class="font-mono text-mono-sm text-light-primary tabular-nums">—</span>
+              </div>
+            </div>
+
+            <!-- Pool Breakdown -->
+            <div class="grid grid-cols-4 gap-gutter-sm">
+              <div id="pool-lower" class="flex flex-col gap-gutter-xs p-gutter-sm rounded-sm bg-light-surface-container-low border border-light-outline-variant">
+                <span class="font-label text-label-sm text-light-on-surface-variant">Lower</span>
+                <span class="font-mono text-mono-md text-light-on-surface tabular-nums">26</span>
+              </div>
+              <div id="pool-upper" class="flex flex-col gap-gutter-xs p-gutter-sm rounded-sm bg-light-surface-container-low border border-light-outline-variant">
+                <span class="font-label text-label-sm text-light-on-surface-variant">Upper</span>
+                <span class="font-mono text-mono-md text-light-on-surface tabular-nums">26</span>
+              </div>
+              <div id="pool-digit" class="flex flex-col gap-gutter-xs p-gutter-sm rounded-sm bg-light-surface-container-low border border-light-outline-variant">
+                <span class="font-label text-label-sm text-light-on-surface-variant">Digits</span>
+                <span class="font-mono text-mono-md text-light-on-surface tabular-nums">10</span>
+              </div>
+              <div id="pool-symbol" class="flex flex-col gap-gutter-xs p-gutter-sm rounded-sm bg-light-surface-container-low border border-light-outline-variant">
+                <span class="font-label text-label-sm text-light-on-surface-variant">Symbols</span>
+                <span class="font-mono text-mono-md text-light-on-surface tabular-nums">32</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 2: Brute-Force Time Estimator -->
+          <article class="flex flex-col gap-gutter-md p-gutter-lg rounded bg-light-surface-container-lowest border border-light-outline-variant">
+            <header class="flex flex-col gap-gutter-xs">
+              <h2 class="font-headline text-headline-md text-light-on-surface">Brute-force time estimate</h2>
+              <p class="font-body text-body-md text-light-on-surface-variant">
+                Average time to exhaust 50% of the search space at the selected guess rate.
+              </p>
+            </header>
+
+            <div class="flex flex-col gap-gutter-xs p-gutter-md rounded-sm bg-light-surface-container-low border border-light-outline-variant">
+              <span id="attack-rate-label" class="font-label text-label-sm text-light-on-surface-variant">Single GPU (10 billion guesses / sec)</span>
+              <p id="crack-time" class="font-mono text-mono-lg text-light-primary tabular-nums">
+                ~7.09 × 10^7 years
+              </p>
+              <p id="crack-context" class="font-body text-body-md text-light-on-surface-variant">
+                Far longer than human civilization; exhaustive brute force is impractical.
+              </p>
+            </div>
+
+            <footer class="flex flex-wrap items-center gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant" role="group" aria-label="Attack speed presets">
+              <button type="button" data-rate="100" data-rate-label="Online throttled (100 guesses / sec)" class="rate-btn px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-low text-light-on-surface-variant border border-light-outline-variant font-label text-label-sm hover:bg-light-surface-container transition-colors duration-state-change">
+                Online (100/s)
+              </button>
+              <button type="button" data-rate="10000" data-rate-label="Offline slow hash / bcrypt (10,000 guesses / sec)" class="rate-btn px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-low text-light-on-surface-variant border border-light-outline-variant font-label text-label-sm hover:bg-light-surface-container transition-colors duration-state-change">
+                Slow hash (10k/s)
+              </button>
+              <button type="button" data-rate="10000000000" data-rate-label="Single GPU (10 billion guesses / sec)" class="rate-btn px-gutter-sm py-gutter-xs rounded-sm bg-light-primary text-light-on-primary border border-light-primary font-label text-label-sm transition-colors duration-state-change">
+                Single GPU (10B/s)
+              </button>
+              <button type="button" data-rate="1000000000000" data-rate-label="Rig cluster (1 trillion guesses / sec)" class="rate-btn px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-low text-light-on-surface-variant border border-light-outline-variant font-label text-label-sm hover:bg-light-surface-container transition-colors duration-state-change">
+                Rig cluster (1T/s)
+              </button>
+            </footer>
+          </article>
+        </section>
       </div>
-    </section>
+    </main>
 
-    <footer>
-      Team Nova — S. Nag Nishal, Vemana Hemanth babu, Shankara Vasishta, Praneeth Achari
+    <!-- Minimal Footer -->
+    <footer class="w-full max-w-5xl mx-auto pt-gutter-lg mt-gutter-xl border-t border-light-outline-variant flex flex-col sm:flex-row items-start sm:items-center justify-between gap-gutter-sm">
+      <p class="font-body text-body-md text-light-on-surface-variant">
+        Assumes uniform random selection (<span class="font-mono text-mono-sm">N^L</span>). Team 1 • Nova — Discrete Mathematics Project.
+      </p>
+      <span class="font-label text-label-sm text-light-on-surface-variant tabular-nums">26 + 26 + 10 + 32 = 94 max pool</span>
     </footer>
   </div>
 
   <script>
-    const pwInput = document.getElementById("pwInput");
-    const toggleVis = document.getElementById("toggleVis");
-    const genBtn = document.getElementById("genBtn");
-    const minLenSlider = document.getElementById("minLen");
-    const minLenVal = document.getElementById("minLenVal");
+    (function () {
+      const input = document.getElementById('password-input');
+      const toggleBtn = document.getElementById('toggle-visibility');
+      const visibilityIcon = document.getElementById('visibility-icon');
+      const clearBtn = document.getElementById('clear-btn');
+      const lengthCounter = document.getElementById('length-counter');
+      const strengthBadge = document.getElementById('strength-badge');
+      const strengthBadgeIcon = document.getElementById('strength-badge-icon');
+      const strengthBadgeText = document.getElementById('strength-badge-text');
+      const strengthBar = document.getElementById('strength-bar');
+      const rulesSummary = document.getElementById('rules-summary');
 
-    const RATING_COLORS = {
-      "Empty": { color: "#64748b", pct: 0 },
-      "Very Weak": { color: "#ef4444", pct: 20 },
-      "Weak": { color: "#f97316", pct: 40 },
-      "Moderate": { color: "#f59e0b", pct: 62 },
-      "Strong": { color: "#10b981", pct: 84 },
-      "Very Strong": { color: "#22c55e", pct: 100 },
-    };
+      const ruleLength = document.getElementById('rule-length');
+      const ruleLengthVal = document.getElementById('rule-length-val');
+      const ruleUpper = document.getElementById('rule-upper');
+      const ruleDigit = document.getElementById('rule-digit');
+      const ruleSymbol = document.getElementById('rule-symbol');
 
-    const SYMBOLS = "!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~";
+      const entropyPill = document.getElementById('entropy-pill');
+      const formulaExpr = document.getElementById('formula-expr');
+      const spaceWords = document.getElementById('space-words');
+      const spaceExact = document.getElementById('space-exact');
+      const spaceIe = document.getElementById('space-ie');
 
-    function formatBigInt(val) {
-      if (val < 1000000000000n) return val.toLocaleString("en-US");
-      const s = val.toString();
-      const exp = s.length - 1;
-      const mantissa = `${s[0]}.${s.slice(1, 4)}`;
-      return `${mantissa}e+${exp}`;
-    }
+      const poolLower = document.getElementById('pool-lower');
+      const poolUpper = document.getElementById('pool-upper');
+      const poolDigit = document.getElementById('pool-digit');
+      const poolSymbol = document.getElementById('pool-symbol');
 
-    function formatDuration(seconds) {
-      if (seconds <= 0) return "instant (< 1 µs)";
-      if (seconds < 1e-3) return `${(seconds * 1e6).toFixed(2)} µs`;
-      if (seconds < 1) return `${(seconds * 1e3).toFixed(2)} ms`;
-      if (seconds < 60) return `${seconds.toFixed(2)} seconds`;
-      if (seconds < 3600) return `${(seconds / 60).toFixed(2)} minutes`;
-      if (seconds < 86400) return `${(seconds / 3600).toFixed(2)} hours`;
-      const days = seconds / 86400;
-      if (days < 365.25) return `${days.toFixed(2)} days`;
-      const years = days / 365.25;
-      if (years < 1e3) return `${years.toFixed(2)} years`;
-      if (years < 1e6) return `${(years / 1e3).toFixed(2)} thousand years`;
-      if (years < 1e9) return `${(years / 1e6).toFixed(2)} million years`;
-      if (years < 1e12) return `${(years / 1e9).toFixed(2)} billion years`;
-      return `${years.toExponential(2)} years`;
-    }
+      const attackRateLabel = document.getElementById('attack-rate-label');
+      const crackTimeEl = document.getElementById('crack-time');
+      const crackContextEl = document.getElementById('crack-context');
 
-    function inclusionExclusionBigInt(length, classSizes) {
-      if (length <= 0 || classSizes.length === 0 || length < classSizes.length) return 0n;
-      const total = classSizes.reduce((a, b) => a + b, 0);
-      const m = classSizes.length;
-      const L = BigInt(length);
-      let valid = 0n;
-      for (let mask = 0; mask < (1 << m); mask++) {
-        let subSum = 0;
-        let bits = 0;
-        for (let i = 0; i < m; i++) {
-          if (mask & (1 << i)) {
-            subSum += classSizes[i];
-            bits++;
-          }
+      let currentRate = 10000000000;
+
+      function setRuleState(el, passed) {
+        const icon = el.querySelector('.rule-icon');
+        if (passed) {
+          el.className = 'flex items-center justify-between gap-gutter-sm p-gutter-sm rounded-sm bg-success-container text-on-success-container border border-light-outline-variant transition-colors duration-state-change';
+          icon.textContent = 'check_circle';
+        } else {
+          el.className = 'flex items-center justify-between gap-gutter-sm p-gutter-sm rounded-sm bg-light-surface-container-low text-light-on-surface-variant border border-light-outline-variant transition-colors duration-state-change';
+          icon.textContent = 'radio_button_unchecked';
         }
-        const rem = BigInt(total - subSum);
-        const term = rem ** L;
-        valid += bits % 2 === 1 ? -term : term;
       }
-      return valid;
-    }
 
-    function analyzeLocal(password, minLength) {
-      const len = password.length;
-      const hasLower = /[a-z]/.test(password);
-      const hasUpper = /[A-Z]/.test(password);
-      const hasDigit = /[0-9]/.test(password);
-      const hasSymbol = [...password].some((c) => SYMBOLS.includes(c));
-      const minMet = len >= minLength;
-      const passed = [minMet, hasLower, hasUpper, hasDigit, hasSymbol].filter(Boolean).length;
-
-      const classes = [];
-      if (hasLower) classes.push(["lowercase (26)", 26]);
-      if (hasUpper) classes.push(["uppercase (26)", 26]);
-      if (hasDigit) classes.push(["digits (10)", 10]);
-      if (hasSymbol) classes.push(["symbols (32)", 32]);
-
-      const others = new Set(
-        [...password].filter(
-          (c) => !/[a-zA-Z0-9]/.test(c) && !SYMBOLS.includes(c)
-        )
-      );
-      if (others.has(" ")) classes.push(["space (1)", 1]);
-      const nonSpace = [...others].filter((c) => c !== " ").length;
-      if (nonSpace > 0) classes.push([`other (${nonSpace})`, nonSpace]);
-
-      const classSizes = classes.map((c) => c[1]);
-      const N = classSizes.reduce((a, b) => a + b, 0);
-      const exact = len > 0 && N > 0 ? BigInt(N) ** BigInt(len) : 0n;
-      const cum =
-        len === 0 || N === 0
-          ? 0n
-          : N === 1
-          ? BigInt(len)
-          : (BigInt(N) * (exact - 1n)) / BigInt(N - 1);
-      const ie = inclusionExclusionBigInt(len, classSizes);
-      const entropy = len > 0 && N > 0 ? Number((len * Math.log2(N)).toFixed(2)) : 0;
-
-      let rating = "Very Strong";
-      if (len === 0) rating = "Empty";
-      else if (entropy < 28 || !minMet) rating = "Very Weak";
-      else if (entropy < 45 || passed < 3) rating = "Weak";
-      else if (entropy < 60 || passed < 5) rating = "Moderate";
-      else if (entropy < 80) rating = "Strong";
-
-      const profiles = [
-        ["Online (rate-limited)", 1e2],
-        ["Offline slow hash (bcrypt/Argon2)", 1e4],
-        ["Offline fast hash (single GPU)", 1e10],
-        ["GPU cluster / cracking rig", 1e12],
-      ];
-      const exactNum = Number(exact);
-      const estimates = profiles.map(([profile, rate]) => {
-        const worst = exact > 0n ? exactNum / rate : 0;
-        const avg = worst / 2;
-        return {
-          profile,
-          guesses_per_second: rate,
-          average_seconds: avg,
-          worst_case_seconds: worst,
-          average_human: formatDuration(avg),
-          worst_case_human: formatDuration(worst),
-        };
-      });
-
-      return {
-        conditions: {
-          min_length_met: minMet,
-          has_lowercase: hasLower,
-          has_uppercase: hasUpper,
-          has_digit: hasDigit,
-          has_symbol: hasSymbol,
-          length: len,
-          min_length_required: minLength,
-          passed_count: passed,
-        },
-        search_space: {
-          length: len,
-          charset_size: N,
-          active_classes: classes.map((c) => c[0]),
-          exact_length_space_str: formatBigInt(exact),
-          inclusion_exclusion_space_str: formatBigInt(ie),
-          cumulative_space_str: formatBigInt(cum),
-          entropy_bits: entropy,
-        },
-        strength_rating: rating,
-        brute_force_estimates: estimates,
-      };
-    }
-
-    toggleVis.addEventListener("click", () => {
-      const isPw = pwInput.type === "password";
-      pwInput.type = isPw ? "text" : "password";
-      toggleVis.textContent = isPw ? "Hide" : "Show";
-    });
-
-    document.querySelectorAll(".preset-chip").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        pwInput.value = btn.dataset.pw;
-        analyze();
-      });
-    });
-
-    genBtn.addEventListener("click", () => {
-      const lower = "abcdefghijklmnopqrstuvwxyz";
-      const upper = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-      const digits = "0123456789";
-      const symbols = "!@#$%^&*()-_=+[]{}";
-      const all = lower + upper + digits + symbols;
-      const pick = (s) => s[Math.floor(Math.random() * s.length)];
-      const chars = [pick(lower), pick(upper), pick(digits), pick(symbols)];
-      for (let i = 0; i < 10; i++) chars.push(pick(all));
-      for (let i = chars.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [chars[i], chars[j]] = [chars[j], chars[i]];
+      function setPoolState(el, active) {
+        if (active) {
+          el.className = 'flex flex-col gap-gutter-xs p-gutter-sm rounded-sm bg-light-surface-variant text-light-on-surface border border-light-primary transition-colors duration-state-change';
+        } else {
+          el.className = 'flex flex-col gap-gutter-xs p-gutter-sm rounded-sm bg-light-surface-container-low text-light-on-surface-variant border border-light-outline-variant opacity-60 transition-colors duration-state-change';
+        }
       }
-      pwInput.value = chars.join("");
-      pwInput.type = "text";
-      toggleVis.textContent = "Hide";
-      analyze();
-    });
 
-    minLenSlider.addEventListener("input", () => {
-      minLenVal.textContent = minLenSlider.value;
-      analyze();
-    });
+      function formatScientific(num) {
+        if (num === 0) return '0';
+        if (num < 1e6) return Math.round(num).toLocaleString('en-US');
+        const exp = Math.floor(Math.log10(num));
+        const mantissa = (num / Math.pow(10, exp)).toFixed(2);
+        return mantissa + ' × 10^' + exp;
+      }
 
-    pwInput.addEventListener("input", analyze);
+      function formatBigInt(val) {
+        if (val < 1000000n) return val.toLocaleString('en-US');
+        const s = val.toString();
+        const exp = s.length - 1;
+        return s[0] + '.' + s.slice(1, 3) + ' × 10^' + exp;
+      }
 
-    async function analyze() {
-      const pw = pwInput.value;
-      const minLen = Number(minLenSlider.value);
-      try {
-        const res = await fetch("/api/analyze", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ password: pw, min_length: minLen }),
-        });
-        if (res.ok) {
-          render(await res.json());
+      function inclusionExclusionBigInt(length, classSizes) {
+        if (length <= 0 || classSizes.length === 0 || length < classSizes.length) return 0n;
+        const total = classSizes.reduce((a, b) => a + b, 0);
+        const m = classSizes.length;
+        const L = BigInt(length);
+        let valid = 0n;
+        for (let mask = 0; mask < (1 << m); mask++) {
+          let subSum = 0;
+          let bits = 0;
+          for (let i = 0; i < m; i++) {
+            if (mask & (1 << i)) {
+              subSum += classSizes[i];
+              bits++;
+            }
+          }
+          const rem = BigInt(total - subSum);
+          const term = rem ** L;
+          valid += bits % 2 === 1 ? -term : term;
+        }
+        return valid;
+      }
+
+      function formatDuration(seconds) {
+        if (seconds <= 0) return '—';
+        if (seconds < 0.01) return 'Instant (< 10 ms)';
+        if (seconds < 1) return '~' + Math.round(seconds * 1000) + ' ms';
+        if (seconds < 60) return '~' + seconds.toFixed(1) + ' seconds';
+        const minutes = seconds / 60;
+        if (minutes < 60) return '~' + Math.round(minutes) + ' minutes';
+        const hours = minutes / 60;
+        if (hours < 24) return '~' + hours.toFixed(1) + ' hours';
+        const days = hours / 24;
+        if (days < 365) return '~' + Math.round(days) + ' days';
+        const years = days / 365.25;
+        if (years < 1000) return '~' + Math.round(years).toLocaleString('en-US') + ' years';
+        if (years < 1e6) return '~' + (years / 1000).toFixed(1) + 'k years';
+        return '~' + formatScientific(years) + ' years';
+      }
+
+      function update() {
+        const val = input.value;
+        const len = val.length;
+
+        const hasLower = /[a-z]/.test(val);
+        const hasUpper = /[A-Z]/.test(val);
+        const hasDigit = /[0-9]/.test(val);
+        const hasSymbol = /[^a-zA-Z0-9]/.test(val);
+        const hasMinLen = len >= 8;
+
+        lengthCounter.textContent = len + (len === 1 ? ' char' : ' chars');
+        ruleLengthVal.textContent = 'L = ' + len;
+
+        setRuleState(ruleLength, hasMinLen);
+        setRuleState(ruleUpper, hasUpper);
+        setRuleState(ruleDigit, hasDigit);
+        setRuleState(ruleSymbol, hasSymbol);
+
+        const passedCount = [hasMinLen, hasUpper, hasDigit, hasSymbol].filter(Boolean).length;
+        rulesSummary.textContent = passedCount + ' of 4 satisfied';
+
+        setPoolState(poolLower, hasLower);
+        setPoolState(poolUpper, hasUpper);
+        setPoolState(poolDigit, hasDigit);
+        setPoolState(poolSymbol, hasSymbol);
+
+        const classSizes = [];
+        if (hasLower) classSizes.push(26);
+        if (hasUpper) classSizes.push(26);
+        if (hasDigit) classSizes.push(10);
+        if (hasSymbol) classSizes.push(32);
+        const pool = classSizes.reduce((a, b) => a + b, 0);
+
+        if (len === 0 || pool === 0) {
+          entropyPill.textContent = '0.0 bits';
+          formulaExpr.textContent = '0^0 combinations';
+          spaceWords.textContent = 'Empty';
+          spaceExact.textContent = '0';
+          spaceIe.textContent = '0';
+          crackTimeEl.textContent = '—';
+          crackContextEl.textContent = 'Enter a password above to compute its search space and brute-force estimate.';
+          strengthBadge.className = 'inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container text-light-on-surface-variant font-label text-label-sm shrink-0';
+          strengthBadgeIcon.textContent = 'shield';
+          strengthBadgeText.textContent = 'Waiting';
+          strengthBar.style.transform = 'scaleX(0.02)';
+          strengthBar.className = 'h-full w-full bg-light-outline-variant origin-left transition-transform duration-state-change ease-state-change';
           return;
         }
-      } catch (_) {
-        // Fallback to exact client-side BigInt computation
+
+        const bits = len * Math.log2(pool);
+        entropyPill.textContent = bits.toFixed(1) + ' bits';
+
+        const log10Space = len * Math.log10(pool);
+        formulaExpr.textContent = pool + '^' + len + ' combinations';
+
+        const exactBig = BigInt(pool) ** BigInt(len);
+        const ieBig = inclusionExclusionBigInt(len, classSizes);
+        spaceIe.textContent = formatBigInt(ieBig);
+
+        if (log10Space < 15) {
+          const exact = Math.pow(pool, len);
+          spaceExact.textContent = Math.round(exact).toLocaleString('en-US');
+          spaceWords.textContent = '~' + formatScientific(exact);
+        } else {
+          const exp = Math.floor(log10Space);
+          const mantissa = Math.pow(10, log10Space - exp).toFixed(2);
+          spaceExact.textContent = mantissa + ' × 10^' + exp;
+          spaceWords.textContent = '10^' + exp + ' scale';
+        }
+
+        const log10Seconds = log10Space - Math.log10(2) - Math.log10(currentRate);
+        let crackText = '';
+        if (log10Seconds < 15) {
+          const secs = Math.pow(10, log10Seconds);
+          crackText = formatDuration(secs);
+          if (secs < 60) {
+            crackContextEl.textContent = 'Vulnerable to automated guessing. Increase length or mix character classes.';
+          } else if (secs < 86400 * 365) {
+            crackContextEl.textContent = 'Could be cracked within days or months on dedicated hardware.';
+          } else {
+            crackContextEl.textContent = 'Strong resistance against exhaustive brute-force search at this guess rate.';
+          }
+        } else {
+          const yearExp = Math.floor(log10Seconds - Math.log10(31557600));
+          const yearMantissa = Math.pow(10, (log10Seconds - Math.log10(31557600)) - yearExp).toFixed(2);
+          crackText = '~' + yearMantissa + ' × 10^' + yearExp + ' years';
+          crackContextEl.textContent = 'Far longer than human civilization; exhaustive brute force is impractical.';
+        }
+        crackTimeEl.textContent = crackText;
+
+        if (bits < 45 || passedCount <= 1) {
+          strengthBadge.className = 'inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-error-container text-light-on-error-container font-label text-label-sm shrink-0';
+          strengthBadgeIcon.textContent = 'gpp_bad';
+          strengthBadgeText.textContent = 'Weak';
+          strengthBar.style.transform = 'scaleX(0.28)';
+          strengthBar.className = 'h-full w-full bg-light-error origin-left transition-transform duration-state-change ease-state-change';
+        } else if (bits < 65 || passedCount < 4) {
+          strengthBadge.className = 'inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-warning-container text-on-warning-container font-label text-label-sm shrink-0';
+          strengthBadgeIcon.textContent = 'shield';
+          strengthBadgeText.textContent = 'Moderate';
+          strengthBar.style.transform = 'scaleX(0.62)';
+          strengthBar.className = 'h-full w-full bg-warning origin-left transition-transform duration-state-change ease-state-change';
+        } else {
+          strengthBadge.className = 'inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm shrink-0';
+          strengthBadgeIcon.textContent = 'verified_user';
+          strengthBadgeText.textContent = 'Strong';
+          strengthBar.style.transform = 'scaleX(1)';
+          strengthBar.className = 'h-full w-full bg-success origin-left transition-transform duration-state-change ease-state-change';
+        }
       }
-      render(analyzeLocal(pw, minLen));
-    }
 
-    function render(data) {
-      const c = data.conditions;
-      const s = data.search_space;
-      const rating = data.strength_rating;
-      const style = RATING_COLORS[rating] || RATING_COLORS["Empty"];
+      input.addEventListener('input', update);
 
-      document.getElementById("entropySummary").textContent =
-        `${s.entropy_bits.toFixed(2)} bits (length ${s.length})`;
-      const pill = document.getElementById("ratingPill");
-      pill.textContent = rating;
-      pill.style.color = style.color;
-      pill.style.border = `1px solid ${style.color}`;
+      toggleBtn.addEventListener('click', function () {
+        const isText = input.type === 'text';
+        input.type = isText ? 'password' : 'text';
+        visibilityIcon.textContent = isText ? 'visibility' : 'visibility_off';
+        toggleBtn.setAttribute('aria-label', isText ? 'Show password' : 'Hide password');
+      });
 
-      const fill = document.getElementById("meterFill");
-      fill.style.width = `${style.pct}%`;
-      fill.style.backgroundColor = style.color;
+      clearBtn.addEventListener('click', function () {
+        input.value = '';
+        input.focus();
+        update();
+      });
 
-      document.getElementById("passedCount").textContent = `${c.passed_count}/5`;
+      document.querySelectorAll('.sample-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          input.value = btn.getAttribute('data-sample');
+          update();
+        });
+      });
 
-      const checks = [
-        [`Length ≥ ${c.min_length_required} (actual: ${c.length})`, c.min_length_met],
-        ["Contains lowercase (a–z)", c.has_lowercase],
-        ["Contains uppercase (A–Z)", c.has_uppercase],
-        ["Contains digit (0–9)", c.has_digit],
-        ["Contains symbol (!@#$...)", c.has_symbol],
-      ];
+      document.querySelectorAll('.rate-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          currentRate = Number(btn.getAttribute('data-rate'));
+          attackRateLabel.textContent = btn.getAttribute('data-rate-label');
+          document.querySelectorAll('.rate-btn').forEach(function (b) {
+            b.className = 'rate-btn px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-low text-light-on-surface-variant border border-light-outline-variant font-label text-label-sm hover:bg-light-surface-container transition-colors duration-state-change';
+          });
+          btn.className = 'rate-btn px-gutter-sm py-gutter-xs rounded-sm bg-light-primary text-light-on-primary border border-light-primary font-label text-label-sm transition-colors duration-state-change';
+          update();
+        });
+      });
 
-      document.getElementById("condList").innerHTML = checks
-        .map(
-          ([label, ok]) => `
-            <div class="cond-item">
-              <span>${label}</span>
-              <span class="badge ${ok ? "badge-pass" : "badge-fail"}">${ok ? "PASS" : "FAIL"}</span>
-            </div>`
-        )
-        .join("");
-
-      document.getElementById("poolSize").textContent = s.charset_size;
-      document.getElementById("exactSpace").textContent = s.exact_length_space_str;
-      document.getElementById("ieSpace").textContent = s.inclusion_exclusion_space_str;
-      document.getElementById("cumSpace").textContent = s.cumulative_space_str;
-
-      document.getElementById("activeClasses").innerHTML = s.active_classes.length
-        ? s.active_classes.map((cls) => `<span class="class-tag">${cls}</span>`).join("")
-        : `<span class="class-tag" style="color: var(--muted);">No active classes</span>`;
-
-      document.getElementById("estimatesBody").innerHTML = data.brute_force_estimates
-        .map((est) => {
-          const logSec = est.average_seconds > 0 ? Math.log10(est.average_seconds + 1) : 0;
-          const pct = Math.min(100, Math.max(4, (logSec / 14) * 100));
-          return `
-            <tr>
-              <td>${est.profile}</td>
-              <td><code>${est.guesses_per_second.toExponential(0)}/s</code></td>
-              <td><strong>${est.average_human}</strong></td>
-              <td style="color: var(--muted);">${est.worst_case_human}</td>
-              <td>
-                <div class="time-bar-wrap">
-                  <div class="time-bar" style="width: ${est.average_seconds > 0 ? pct : 0}%"></div>
-                </div>
-              </td>
-            </tr>`;
-        })
-        .join("");
-    }
-
-    analyze();
+      update();
+    })();
   </script>
 </body>
 </html>

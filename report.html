@@ -1,312 +1,248 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Project Report — Password Strength Checker | Team Nova</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Keyspace — Project Report | Team Nova</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    globalThis.tailwind = globalThis.tailwind || {};
+    globalThis.tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'success': '#15803D',
+            'success-container': '#DCFCE7',
+            'on-success-container': '#14532D',
+            'light-primary': '#005C55',
+            'light-on-primary': '#FFFFFF',
+            'light-surface': '#F7FAF8',
+            'light-surface-container-lowest': '#FFFFFF',
+            'light-surface-container-low': '#F1F4F3',
+            'light-surface-container': '#EBEFED',
+            'light-on-surface': '#181C1C',
+            'light-on-surface-variant': '#3E4947',
+            'light-outline-variant': '#BDC9C6',
+          },
+          borderRadius: {
+            'sm': '4px',
+            'DEFAULT': '8px',
+            'full': '9999px',
+          },
+          spacing: {
+            'gutter-xs': '4px',
+            'gutter-sm': '8px',
+            'gutter-md': '16px',
+            'gutter-lg': '24px',
+            'gutter-xl': '32px',
+          },
+          fontFamily: {
+            'display': ['"Fraunces"', 'serif'],
+            'headline': ['"Fraunces"', 'serif'],
+            'body': ['"Inter"', 'sans-serif'],
+            'label': ['"Inter"', 'sans-serif'],
+            'mono': ['"Fira Code"', 'monospace'],
+          },
+          fontSize: {
+            'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '600' }],
+            'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+            'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+            'body-lg': ['16px', { lineHeight: '24px', fontWeight: '400' }],
+            'body-md': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+            'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+            'mono-sm': ['13px', { lineHeight: '18px', fontWeight: '500' }],
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&family=Fira+Code:wght@500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
   <style>
-    :root {
-      --bg: #0b1120;
-      --surface: #111827;
-      --surface-2: #1e293b;
-      --border: #334155;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --pass: #22c55e;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      background: radial-gradient(circle at top right, #172554 0%, var(--bg) 45%);
-      color: var(--text);
-      min-height: 100vh;
-      padding: 24px 20px 48px;
-      line-height: 1.65;
-    }
-
-    .container {
-      max-width: 980px;
-      margin: 0 auto;
-      display: grid;
-      gap: 20px;
-    }
-
-    header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 14px;
-      padding-bottom: 14px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    h1 { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em; }
-    .subtitle { color: var(--muted); font-size: 0.9rem; }
-
-    .header-right {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .nav-links { display: flex; gap: 8px; }
-
-    .nav-link {
-      text-decoration: none;
-      color: var(--muted);
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 6px 14px;
-      font-size: 0.84rem;
-      font-weight: 600;
-      transition: all 0.15s;
-    }
-
-    .nav-link:hover,
-    .nav-link.active {
-      color: var(--text);
-      border-color: var(--accent);
-      background: rgba(56, 189, 248, 0.15);
-    }
-
-    .card {
-      background: rgba(17, 24, 39, 0.9);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 22px 24px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
-    }
-
-    h2 {
-      font-size: 1.12rem;
-      color: var(--accent);
-      margin-bottom: 10px;
-      letter-spacing: -0.01em;
-    }
-
-    p { margin-bottom: 10px; color: #e2e8f0; }
-
-    ul {
-      padding-left: 20px;
-      margin-bottom: 10px;
-      display: grid;
-      gap: 6px;
-    }
-
-    .formula-box {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-left: 3px solid var(--accent);
-      border-radius: 8px;
-      padding: 12px 16px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.92rem;
-      color: #bae6fd;
-      margin: 10px 0 14px;
-      overflow-x: auto;
-    }
-
-    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; margin-top: 8px; }
-
-    th, td {
-      text-align: left;
-      padding: 10px 12px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    th {
-      color: var(--muted);
-      font-size: 0.78rem;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      background: rgba(30, 41, 59, 0.55);
-    }
-
-    .download-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; }
-
-    .btn {
-      text-decoration: none;
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 16px;
-      font-size: 0.88rem;
-      font-weight: 600;
-      transition: all 0.15s;
-    }
-
-    .btn:hover { border-color: var(--accent); background: #243247; }
-    .btn-primary { background: #0284c7; border-color: #38bdf8; }
-    .btn-primary:hover { background: #0369a1; }
-
-    .status-ok {
+    .material-symbols-outlined {
       display: inline-block;
-      background: rgba(34, 197, 94, 0.15);
-      color: var(--pass);
-      border: 1px solid rgba(34, 197, 94, 0.35);
-      border-radius: 6px;
-      padding: 2px 8px;
-      font-size: 0.82rem;
-      font-weight: 700;
-    }
-
-    footer {
-      text-align: center;
-      color: var(--muted);
-      font-size: 0.8rem;
-      margin-top: 6px;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      vertical-align: middle;
     }
   </style>
 </head>
-<body>
-  <div class="container">
-    <header>
-      <div>
-        <h1>Discrete Mathematics Project Report</h1>
-        <div class="subtitle">Password Strength Checker with Search-Space Estimator</div>
-      </div>
-      <div class="header-right">
-        <nav class="nav-links">
-          <a class="nav-link" href="/">Dashboard</a>
-          <a class="nav-link active" href="/report.html">Project Report</a>
-        </nav>
-      </div>
-    </header>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col justify-between px-gutter-md py-gutter-lg md:px-gutter-xl md:py-gutter-xl">
+    <main class="w-full max-w-5xl mx-auto flex flex-col gap-gutter-lg">
 
-    <section class="card">
-      <div class="download-row">
-        <div>
-          <h2 style="margin-bottom: 4px;">Team 1 • Nova (4 Student Members)</h2>
-          <div style="color: var(--muted); font-size: 0.9rem;">
-            Download the formatted academic report in PDF or Word format.
+      <!-- Header -->
+      <header class="flex flex-col gap-gutter-md pb-gutter-lg border-b border-light-outline-variant">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-headline-md text-light-primary" aria-hidden="true">description</span>
+            <h1 class="font-display text-display-lg-mobile md:text-display-lg text-light-on-surface">Project Report</h1>
+          </div>
+
+          <nav class="flex flex-wrap items-center gap-gutter-sm" aria-label="Primary navigation">
+            <a href="/" class="px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-sm text-light-on-surface hover:bg-light-surface-container-low">
+              Estimator
+            </a>
+            <a href="/report.html" class="px-gutter-md py-gutter-xs rounded-full bg-light-primary text-light-on-primary font-label text-label-sm">
+              Project Report
+            </a>
+            <span class="px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container text-light-on-surface-variant font-label text-label-sm">
+              Team 1 • Nova
+            </span>
+          </nav>
+        </div>
+
+        <p class="font-body text-body-lg text-light-on-surface-variant max-w-prose">
+          Discrete Mathematics Project — Password Strength Checker with Search-Space Estimator.
+        </p>
+      </header>
+
+      <!-- Team & Downloads -->
+      <article class="flex flex-col gap-gutter-md p-gutter-lg rounded bg-light-surface-container-lowest border border-light-outline-variant">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+          <div>
+            <h2 class="font-headline text-headline-md text-light-on-surface">Team 1 • Nova (4 Student Members)</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant">Download the formatted academic report in PDF or Word format.</p>
+          </div>
+          <div class="flex flex-wrap gap-gutter-sm">
+            <a href="/REPORT.pdf" target="_blank" rel="noopener" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-sm hover:opacity-90">
+              <span class="material-symbols-outlined text-body-lg" aria-hidden="true">picture_as_pdf</span>
+              <span>View / Download PDF</span>
+            </a>
+            <a href="/REPORT.docx" download class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-sm text-light-on-surface hover:bg-light-surface-container-low">
+              <span class="material-symbols-outlined text-body-lg" aria-hidden="true">article</span>
+              <span>Download DOCX</span>
+            </a>
           </div>
         </div>
-        <div class="btn-row">
-          <a class="btn btn-primary" href="/REPORT.pdf" target="_blank" rel="noopener">View / Download PDF</a>
-          <a class="btn" href="/REPORT.docx" download>Download DOCX</a>
+
+        <div class="overflow-x-auto border border-light-outline-variant rounded-sm">
+          <table class="w-full text-left font-body text-body-md">
+            <tbody>
+              <tr class="border-b border-light-outline-variant">
+                <th class="px-gutter-md py-gutter-sm bg-light-surface-container-low font-label text-label-sm text-light-on-surface-variant w-48">Team No.</th>
+                <td class="px-gutter-md py-gutter-sm">1</td>
+              </tr>
+              <tr class="border-b border-light-outline-variant">
+                <th class="px-gutter-md py-gutter-sm bg-light-surface-container-low font-label text-label-sm text-light-on-surface-variant">Team Name</th>
+                <td class="px-gutter-md py-gutter-sm">Nova</td>
+              </tr>
+              <tr class="border-b border-light-outline-variant">
+                <th class="px-gutter-md py-gutter-sm bg-light-surface-container-low font-label text-label-sm text-light-on-surface-variant">No. of Student Members</th>
+                <td class="px-gutter-md py-gutter-sm">4</td>
+              </tr>
+              <tr class="border-b border-light-outline-variant">
+                <th class="px-gutter-md py-gutter-sm bg-light-surface-container-low font-label text-label-sm text-light-on-surface-variant">Student Members</th>
+                <td class="px-gutter-md py-gutter-sm">1. S. Nag Nishal &nbsp;•&nbsp; 2. Vemana Hemanth babu &nbsp;•&nbsp; 3. Shankara Vasishta &nbsp;•&nbsp; 4. Praneeth Achari</td>
+              </tr>
+              <tr>
+                <th class="px-gutter-md py-gutter-sm bg-light-surface-container-low font-label text-label-sm text-light-on-surface-variant">Topic</th>
+                <td class="px-gutter-md py-gutter-sm">Password Strength Checker with Search-Space Estimator</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
+      </article>
+
+      <!-- Abstract & Logical Foundations -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg">
+        <article class="flex flex-col gap-gutter-sm p-gutter-lg rounded bg-light-surface-container-lowest border border-light-outline-variant">
+          <h2 class="font-headline text-headline-md text-light-on-surface">1. Abstract</h2>
+          <p class="font-body text-body-md text-light-on-surface-variant">
+            Password security relies on two core pillars of Discrete Mathematics: <strong>propositional logic</strong> (evaluating structural policy predicates) and <strong>combinatorics</strong> (quantifying the search space an attacker must explore).
+          </p>
+          <p class="font-body text-body-md text-light-on-surface-variant">
+            This project implements a Python engine (<code class="font-mono text-mono-sm">password_checker.py</code>) and interactive Keyspace dashboard that evaluate policy conditions, calculate exact, cumulative, and Inclusion–Exclusion search spaces, compute bit entropy, and estimate brute-force cracking times.
+          </p>
+        </article>
+
+        <article class="flex flex-col gap-gutter-sm p-gutter-lg rounded bg-light-surface-container-lowest border border-light-outline-variant">
+          <h2 class="font-headline text-headline-md text-light-on-surface">2. Logical Foundations</h2>
+          <p class="font-body text-body-md text-light-on-surface-variant">Five boolean predicates are evaluated on password <em>P</em> of length <em>L</em>:</p>
+          <ul class="list-disc pl-5 font-body text-body-md text-light-on-surface-variant space-y-1">
+            <li><code class="font-mono text-mono-sm">C_len(P)</code> ≡ (L ≥ L<sub>min</sub>)</li>
+            <li><code class="font-mono text-mono-sm">C_lower(P)</code> ≡ ∃ c ∈ P : c ∈ [a–z] (26)</li>
+            <li><code class="font-mono text-mono-sm">C_upper(P)</code> ≡ ∃ c ∈ P : c ∈ [A–Z] (26)</li>
+            <li><code class="font-mono text-mono-sm">C_digit(P)</code> ≡ ∃ c ∈ P : c ∈ [0–9] (10)</li>
+            <li><code class="font-mono text-mono-sm">C_symbol(P)</code> ≡ ∃ c ∈ P : c ∈ symbols (32)</li>
+          </ul>
+          <div class="p-gutter-sm rounded-sm bg-light-surface-container-low border border-light-outline-variant font-mono text-mono-sm text-light-primary">
+            PolicyValid(P) ≡ C_len ∧ C_lower ∧ C_upper ∧ C_digit ∧ C_symbol
+          </div>
+        </article>
       </div>
-      <table style="margin-top: 14px;">
-        <tbody>
-          <tr><th style="width: 220px;">Team No.</th><td>1</td></tr>
-          <tr><th>Team Name</th><td>Nova</td></tr>
-          <tr><th>No. of Student Members</th><td>4</td></tr>
-          <tr>
-            <th>Student Members</th>
-            <td>1. S. Nag Nishal &nbsp;•&nbsp; 2. Vemana Hemanth babu &nbsp;•&nbsp; 3. Shankara Vasishta &nbsp;•&nbsp; 4. Praneeth Achari</td>
-          </tr>
-          <tr><th>Topic</th><td>Password Strength Checker with Search-Space Estimator</td></tr>
-        </tbody>
-      </table>
-    </section>
 
-    <section class="card">
-      <h2>1. Abstract</h2>
-      <p>
-        Password security relies on two core pillars of Discrete Mathematics: <strong>propositional logic</strong>
-        (evaluating whether a password satisfies structural policy predicates) and <strong>combinatorics</strong>
-        (quantifying the total number of possible passwords an attacker must search).
-      </p>
-      <p>
-        This project implements a Python engine (<code>password_checker.py</code>) and interactive web dashboard
-        that evaluate logical policy conditions, calculate exact, cumulative, and Inclusion–Exclusion search
-        spaces, compute bit entropy, and estimate brute-force cracking times across four attacker hardware tiers.
-      </p>
-    </section>
+      <!-- Combinatorial Model -->
+      <article class="flex flex-col gap-gutter-sm p-gutter-lg rounded bg-light-surface-container-lowest border border-light-outline-variant">
+        <h2 class="font-headline text-headline-md text-light-on-surface">3. Combinatorial Search-Space Model</h2>
+        <p class="font-body text-body-md text-light-on-surface-variant">
+          Let active character classes have sizes c<sub>1</sub>, c<sub>2</sub>, …, c<sub>m</sub>, with total pool size <strong>N = ∑ c<sub>i</sub></strong> (maximum 94 for printable ASCII).
+        </p>
+        <div class="p-gutter-md rounded-sm bg-light-surface-container-low border border-light-outline-variant font-mono text-mono-sm text-light-on-surface space-y-1 overflow-x-auto">
+          <div>Exact-Length Space (Product Rule):      S_exact = N^L</div>
+          <div>Cumulative Space (Lengths 1..L):        S_cum   = N · (N^L − 1) / (N − 1)</div>
+          <div>Inclusion–Exclusion (All Classes Used): S_IE    = ∑<sub>S⊆{1..m}</sub> (−1)^|S| · (N − ∑<sub>i∈S</sub> c_i)^L</div>
+          <div>Information Entropy:                    H       = L · log2(N) bits</div>
+        </div>
+      </article>
 
-    <section class="card">
-      <h2>2. Logical Foundations (Predicate Checks)</h2>
-      <p>For a password <em>P</em> of length <em>L = |P|</em> and minimum threshold <em>L<sub>min</sub></em> (default 8), five boolean predicates are evaluated:</p>
-      <ul>
-        <li><code>C_len(P)</code> &equiv; (L &ge; L<sub>min</sub>)</li>
-        <li><code>C_lower(P)</code> &equiv; &exist; c &isin; P : c &isin; [a–z] (26 characters)</li>
-        <li><code>C_upper(P)</code> &equiv; &exist; c &isin; P : c &isin; [A–Z] (26 characters)</li>
-        <li><code>C_digit(P)</code> &equiv; &exist; c &isin; P : c &isin; [0–9] (10 characters)</li>
-        <li><code>C_symbol(P)</code> &equiv; &exist; c &isin; P : c &isin; string.punctuation (32 characters)</li>
-      </ul>
-      <div class="formula-box">
-        PolicyValid(P) &equiv; C_len(P) &and; C_lower(P) &and; C_upper(P) &and; C_digit(P) &and; C_symbol(P)
-      </div>
-    </section>
+      <!-- Sample Results -->
+      <article class="flex flex-col gap-gutter-sm p-gutter-lg rounded bg-light-surface-container-lowest border border-light-outline-variant">
+        <h2 class="font-headline text-headline-md text-light-on-surface">4. Observed Sample Results</h2>
+        <div class="overflow-x-auto border border-light-outline-variant rounded-sm">
+          <table class="w-full text-left font-body text-body-md">
+            <thead>
+              <tr class="bg-light-surface-container-low border-b border-light-outline-variant font-label text-label-sm text-light-on-surface-variant">
+                <th class="px-gutter-md py-gutter-sm">Password</th>
+                <th class="px-gutter-md py-gutter-sm">Rating</th>
+                <th class="px-gutter-md py-gutter-sm">Policy</th>
+                <th class="px-gutter-md py-gutter-sm">Pool (N)</th>
+                <th class="px-gutter-md py-gutter-sm">Exact (N<sup>L</sup>)</th>
+                <th class="px-gutter-md py-gutter-sm">Inc–Exc</th>
+                <th class="px-gutter-md py-gutter-sm">Entropy</th>
+                <th class="px-gutter-md py-gutter-sm">Single GPU Avg</th>
+              </tr>
+            </thead>
+            <tbody class="font-mono text-mono-sm">
+              <tr class="border-b border-light-outline-variant">
+                <td class="px-gutter-md py-gutter-sm">abc</td><td class="px-gutter-md py-gutter-sm font-body">Very Weak</td><td class="px-gutter-md py-gutter-sm">1/5</td><td class="px-gutter-md py-gutter-sm">26</td><td class="px-gutter-md py-gutter-sm">17,576</td><td class="px-gutter-md py-gutter-sm">17,576</td><td class="px-gutter-md py-gutter-sm">14.10 bits</td><td class="px-gutter-md py-gutter-sm">0.88 µs</td>
+              </tr>
+              <tr class="border-b border-light-outline-variant">
+                <td class="px-gutter-md py-gutter-sm">password1</td><td class="px-gutter-md py-gutter-sm font-body">Moderate</td><td class="px-gutter-md py-gutter-sm">3/5</td><td class="px-gutter-md py-gutter-sm">36</td><td class="px-gutter-md py-gutter-sm">1.016e+14</td><td class="px-gutter-md py-gutter-sm">9.613e+13</td><td class="px-gutter-md py-gutter-sm">46.53 bits</td><td class="px-gutter-md py-gutter-sm">1.41 hours</td>
+              </tr>
+              <tr class="border-b border-light-outline-variant">
+                <td class="px-gutter-md py-gutter-sm">Abcdef1!</td><td class="px-gutter-md py-gutter-sm font-body">Moderate</td><td class="px-gutter-md py-gutter-sm">5/5</td><td class="px-gutter-md py-gutter-sm">94</td><td class="px-gutter-md py-gutter-sm">6.096e+15</td><td class="px-gutter-md py-gutter-sm">2.808e+15</td><td class="px-gutter-md py-gutter-sm">52.44 bits</td><td class="px-gutter-md py-gutter-sm">3.53 days</td>
+              </tr>
+              <tr>
+                <td class="px-gutter-md py-gutter-sm">G7!kP9@mQ2#z</td><td class="px-gutter-md py-gutter-sm font-body">Strong</td><td class="px-gutter-md py-gutter-sm">5/5</td><td class="px-gutter-md py-gutter-sm">94</td><td class="px-gutter-md py-gutter-sm">4.759e+23</td><td class="px-gutter-md py-gutter-sm">3.331e+23</td><td class="px-gutter-md py-gutter-sm">78.66 bits</td><td class="px-gutter-md py-gutter-sm">754.05k years</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
 
-    <section class="card">
-      <h2>3. Combinatorial Search-Space Model</h2>
-      <p>
-        Let active character classes have sizes c<sub>1</sub>, c<sub>2</sub>, &hellip;, c<sub>m</sub>, with total pool size
-        <strong>N = &Sigma; c<sub>i</sub></strong> (maximum 94 for standard printable ASCII).
-      </p>
-      <div class="formula-box">
-        Exact-Length Space (Product Rule):      S_exact = N^L<br/>
-        Cumulative Space (Lengths 1..L):        S_cum   = N * (N^L - 1) / (N - 1)   [for N &gt; 1]<br/>
-        Inclusion-Exclusion (All Classes Used): S_IE    = &Sigma;<sub>S &sube; {1..m}</sub> (-1)^|S| * (N - &Sigma;<sub>i&isin;S</sub> c_i)^L<br/>
-        Information Entropy:                    H       = L * log2(N) bits
-      </div>
-    </section>
+      <!-- Verification -->
+      <article class="flex flex-col gap-gutter-sm p-gutter-lg rounded bg-light-surface-container-lowest border border-light-outline-variant">
+        <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+          <h2 class="font-headline text-headline-md text-light-on-surface">5. Verification &amp; Conclusion</h2>
+          <span class="px-gutter-sm py-gutter-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm">11 / 11 Unit Tests Passing</span>
+        </div>
+        <p class="font-body text-body-md text-light-on-surface-variant">
+          Automated testing in <code class="font-mono text-mono-sm">test_password_checker.py</code> confirms all predicate checks, duration formatting, and exact agreement between the Inclusion–Exclusion formula and exhaustive Cartesian product enumeration.
+        </p>
+        <p class="font-body text-body-md text-light-on-surface-variant">
+          <strong>Conclusion:</strong> Extending an 8-character full-charset password (<code class="font-mono text-mono-sm">Abcdef1!</code>, 52.44 bits, 3.53 days average on a single GPU) to 12 characters (<code class="font-mono text-mono-sm">G7!kP9@mQ2#z</code>, 78.66 bits) increases the average single-GPU brute-force time to <strong>754.05 thousand years</strong>.
+        </p>
+      </article>
+    </main>
 
-    <section class="card">
-      <h2>4. Observed Sample Results &amp; Brute-Force Estimates</h2>
-      <div style="overflow-x: auto;">
-        <table>
-          <thead>
-            <tr>
-              <th>Sample Password</th>
-              <th>Rating</th>
-              <th>Policy</th>
-              <th>Pool (N)</th>
-              <th>Exact Space (N<sup>L</sup>)</th>
-              <th>Inclusion–Exclusion</th>
-              <th>Entropy</th>
-              <th>Single GPU Avg (10<sup>10</sup>/s)</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><code>abc</code></td><td>Very Weak</td><td>1/5</td><td>26</td><td>17,576</td><td>17,576</td><td>14.10 bits</td><td>0.88 &mu;s</td>
-            </tr>
-            <tr>
-              <td><code>password1</code></td><td>Moderate</td><td>3/5</td><td>36</td><td>1.016e+14</td><td>9.613e+13</td><td>46.53 bits</td><td>1.41 hours</td>
-            </tr>
-            <tr>
-              <td><code>Abcdef1!</code></td><td>Moderate</td><td>5/5</td><td>94</td><td>6.096e+15</td><td>2.808e+15</td><td>52.44 bits</td><td>3.53 days</td>
-            </tr>
-            <tr>
-              <td><code>G7!kP9@mQ2#z</code></td><td>Strong</td><td>5/5</td><td>94</td><td>4.759e+23</td><td>3.331e+23</td><td>78.66 bits</td><td>754.05 thousand years</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <section class="card">
-      <h2>5. Verification &amp; Conclusion</h2>
-      <p>
-        <span class="status-ok">11 / 11 UNIT TESTS PASSING</span> &nbsp;
-        Automated verification in <code>test_password_checker.py</code> confirms all predicate checks, duration formatting,
-        and exact agreement between the Inclusion–Exclusion formula and exhaustive Cartesian product enumeration.
-      </p>
-      <p>
-        <strong>Conclusion:</strong> Extending an 8-character full-charset password (<code>Abcdef1!</code>, 52.44 bits, 3.53 days average on a single GPU)
-        to 12 characters (<code>G7!kP9@mQ2#z</code>, 78.66 bits) increases the average single-GPU brute-force time to <strong>754.05 thousand years</strong>.
-      </p>
-    </section>
-
-    <footer>
-      Team Nova — Discrete Mathematics Project • <a href="/" style="color: var(--accent); text-decoration: none;">Back to Dashboard</a>
+    <footer class="w-full max-w-5xl mx-auto pt-gutter-lg mt-gutter-xl border-t border-light-outline-variant flex flex-col sm:flex-row items-start sm:items-center justify-between gap-gutter-sm">
+      <p class="font-body text-body-md text-light-on-surface-variant">Team 1 • Nova — S. Nag Nishal, Vemana Hemanth babu, Shankara Vasishta, Praneeth Achari</p>
+      <a href="/" class="font-label text-label-sm text-light-primary hover:underline">Back to Estimator</a>
     </footer>
   </div>
 </body>
