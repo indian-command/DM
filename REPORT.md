@@ -7,7 +7,7 @@
 | **Team No.** | 1 |
 | **Team Name** | Nova |
 | **No. of Student Members** | 4 |
-| **Student Members** | 1. S. Nag Nishal<br>2. Vemana Hemanth babu<br>3. Shankara Vasishta<br>4. Praneeth Achari |
+| **Student Members** | 1. S. Nag Nishal (`24UG00332`)<br>2. Vemana Hemanth babu (`24UG00338`)<br>3. Shankara Vasishta (`24UG00541`)<br>4. Praneeth Achari (`24UG00316`) |
 | **Topic** | Password Strength Checker with Search-Space Estimator |
 
 ---
