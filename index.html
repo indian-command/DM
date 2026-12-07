@@ -446,10 +446,11 @@
         const val = input.value;
         const len = val.length;
 
+        const SYMBOLS = '!"#$%&\'()*+,-./:;<=>?@[\\]^_`{|}~';
         const hasLower = /[a-z]/.test(val);
         const hasUpper = /[A-Z]/.test(val);
         const hasDigit = /[0-9]/.test(val);
-        const hasSymbol = /[^a-zA-Z0-9]/.test(val);
+        const hasSymbol = [...val].some(function (ch) { return SYMBOLS.includes(ch); });
         const hasMinLen = len >= 8;
 
         lengthCounter.textContent = len + (len === 1 ? ' char' : ' chars');
