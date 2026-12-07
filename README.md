@@ -39,8 +39,14 @@ python3 password_checker.py
 python3 password_checker.py --min-length 12 --json "G7!kP9@mQ2#z"
 ```
 
-## Running Tests
+## Web App & Reports
+
+- **`index.html`** — Interactive Keyspace Password Strength & Search-Space Estimator web app
+- **`report.html`** — Project report viewer page (`/report` on Vercel)
+- **`REPORT.pdf` / `REPORT.docx` / `REPORT.md`** — Team 1 (Nova) academic project reports
+
+To preview the web app locally:
 
 ```bash
-python3 -m unittest -v test_password_checker.py
+python3 -m http.server 8000
 ```
