@@ -190,7 +190,6 @@ This project demonstrates how Discrete Mathematics directly powers practical cyb
 
 | AI Tool | Prompt Used | Purpose |
 | :--- | :--- | :--- |
-| **Google Antigravity** | *"Password Strength Checker with Search-Space Estimator: Check if a password satisfies logical conditions (length, uppercase, digit, symbol). Use combinatorics to calculate the total possible password space and roughly estimate brute-force time."* | Designed and implemented `password_checker.py` with Inclusion–Exclusion and brute-force estimation. |
-| **Google Antigravity** | *"build a dashboard... fix it (using vercel to deploy) and add a page in that site to view Report also"* | Built the web dashboard (`index.html`), report viewer (`report.html`), and Vercel deployment config (`vercel.json`). |
-| **Stitch + Antigravity** | *Integrated `stitch_password_strength_estimator.zip` Keyspace UI into `index.html` and `report.html`* | Applied the Fraunces/Inter/Fira Code visual design system to the web app. |
-| **Google Antigravity** | *"generate report (pdf and docx) ... and report should be detailed explanation ... this is the report format"* | Structured and generated the detailed academic reports (`REPORT.md`, `REPORT.pdf`, `REPORT.docx`, `report.html`). |
+| **Stitch** | *"Design a clean, interactive Password Strength & Search-Space Estimator UI (Keyspace) with rule checks, combinatorics equation well, and brute-force time presets."* | Used for **UI/UX design** (layout, Fraunces/Inter/Fira Code typography, and color system). |
+| **Google Antigravity** | *"Test the combinatorics and predicate checks, fix Vercel 404 deployment errors, and debug symbol-matching and route issues."* | Used for **testing and debugging errors** across Python CLI, web routes, and deployment. |
+| **Antigravity (IDE)** | *"Set up the workspace, configure Python/Git/Vercel files, generate PDF/DOCX reports, and push to GitHub."* | Used for **environment setup** (like VS Code), workspace management, and GitHub deployment. |
