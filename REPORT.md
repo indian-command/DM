@@ -183,13 +183,3 @@ This project demonstrates how Discrete Mathematics directly powers practical cyb
 3. Python 3.12 Standard Library Documentation (`string`, `math`, `itertools`).
 4. MDN Web Docs — JavaScript `BigInt` Reference.
 5. Google Antigravity AI Assistant & Stitch Design System (used for UI scaffolding and report formatting).
-
----
-
-## 13. AI Prompts (If AI Tools Were Used)
-
-| AI Tool | Prompt Used | Purpose |
-| :--- | :--- | :--- |
-| **Stitch** | *"Design a clean, interactive Password Strength & Search-Space Estimator UI (Keyspace) with rule checks, combinatorics equation well, and brute-force time presets."* | Used for **UI/UX design** (layout, Fraunces/Inter/Fira Code typography, and color system). |
-| **Google Antigravity** | *"Test the combinatorics and predicate checks, fix Vercel 404 deployment errors, and debug symbol-matching and route issues."* | Used for **testing and debugging errors** across Python CLI, web routes, and deployment. |
-| **Antigravity (IDE)** | *"Set up the workspace, configure Python/Git/Vercel files, generate PDF/DOCX reports, and push to GitHub."* | Used for **environment setup** (like VS Code), workspace management, and GitHub deployment. |
